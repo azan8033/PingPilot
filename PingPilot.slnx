@@ -9,6 +9,7 @@
     <Project Path="src/PingPilot.MobileCore/PingPilot.MobileCore.csproj" />
     <Project Path="src/PingPilot.Networking/PingPilot.Networking.csproj" />
     <Project Path="src/PingPilot.Optimization/PingPilot.Optimization.csproj" />
+    <Project Path="src/PingPilot.Riot/PingPilot.Riot.csproj" />
     <Project Path="src/PingPilot.Security/PingPilot.Security.csproj" />
     <Project Path="src/PingPilot.Storage/PingPilot.Storage.csproj" />
     <Project Path="src/PingPilot.Wifi/PingPilot.Wifi.csproj" />
