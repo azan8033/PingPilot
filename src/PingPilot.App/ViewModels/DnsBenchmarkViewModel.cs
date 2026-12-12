@@ -67,6 +67,19 @@ public sealed class DnsBenchmarkViewModel : ObservableObject
 
     public bool IsIdle => !IsBusy;
 
+    public bool IsApplying
+    {
+        get => _isApplying;
+        private set
+        {
+            if (SetProperty(ref _isApplying, value))
+            {
+                (ApplyCommand as AsyncRelayCommand)?.RaiseCanExecuteChanged();
+                (RestoreCommand as AsyncRelayCommand)?.RaiseCanExecuteChanged();
+            }
+        }
+    }
+
     public string StatusText
     {
         get => _statusText;
