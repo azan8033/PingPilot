@@ -144,6 +144,8 @@ public sealed class JsonSettingsStore : ISettingsStore
             .Distinct()
             .Take(4)
             .ToList(),
+        RiotApiKey = SanitizeRiotKey(settings.RiotApiKey),
+        RiotRegionCode = settings.RiotRegionCode is "na" or "eu" or "ap" or "kr" ? settings.RiotRegionCode : "na",
         Bufferbloat = settings.Bufferbloat with
         {
             DownloadCapMbps = Math.Clamp(settings.Bufferbloat.DownloadCapMbps, 1, 100),
@@ -154,4 +156,20 @@ public sealed class JsonSettingsStore : ISettingsStore
             ProbeIntervalMs = Math.Clamp(settings.Bufferbloat.ProbeIntervalMs, 100, 2000)
         }
     };
+
+    /// <summary>Keeps only a well formed Riot key. Any other text is dropped, never used.</summary>
+    private static string SanitizeRiotKey(string? key)
+    {
+        var trimmed = key?.Trim();
+        if (string.IsNullOrEmpty(trimmed))
+        {
+            return string.Empty;
+        }
+
+        var valid = trimmed.Length <= 128
+            && trimmed.StartsWith("RGAPI-", StringComparison.OrdinalIgnoreCase)
+            && trimmed.All(c => char.IsLetterOrDigit(c) || c == '-' || c == '_');
+
+        return valid ? trimmed : string.Empty;
+    }
 }

@@ -202,7 +202,8 @@ public static class PrivacyStatement
         "Latency samples and aggregated history",
         "Diagnostic reports and optimization history",
         "Adapter names, driver versions and Wi-Fi signal values",
-        "Application settings"
+        "Application settings",
+        "An optional Riot API key, protected with Windows DPAPI for your user account"
     };
 
     public static IReadOnlyList<string> NeverCollected { get; } = new[]
@@ -211,13 +212,14 @@ public static class PrivacyStatement
         "Router administrator credentials",
         "MAC addresses outside the local diagnostics file",
         "Serial numbers",
-        "Browsing history or game account data",
+        "Browsing history or game account data (Riot ID, PUUID, match history)",
         "Screenshots or input content"
     };
 
     public static IReadOnlyList<string> NeverTransmitted { get; } = new[]
     {
         "Any local diagnostic data",
+        "Your Riot API key: it goes only to Riot's own API host, in the request header",
         "Private IP addresses or adapter identifiers",
         "Internet usage or personal identifiers"
     };

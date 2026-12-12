@@ -5,6 +5,7 @@ using PingPilot.Core.Contracts;
 using PingPilot.Diagnostics;
 using PingPilot.Dns;
 using PingPilot.Gaming;
+using PingPilot.Gaming.Riot;
 using PingPilot.Gaming.Valorant;
 using PingPilot.Networking;
 using PingPilot.Networking.Probes;
@@ -63,6 +64,8 @@ public static class ServiceRegistration
         services.AddSingleton<IGamingSessionService, GamingSessionService>();
         services.AddSingleton<ValorantLogReader>();
         services.AddSingleton<IValorantService, ValorantService>();
+        services.AddSingleton(_ => new RiotApiClient());
+        services.AddSingleton<IRiotApiService, RiotApiService>();
 
         return services;
     }

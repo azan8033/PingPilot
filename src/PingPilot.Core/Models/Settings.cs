@@ -22,6 +22,15 @@ public sealed record AppSettings
     public int HistoryRetentionDays { get; init; } = 30;
     public bool AllowAdministratorOperations { get; init; } = true;
 
+    /// <summary>
+    /// Optional Riot API key, used only to read Riot's public VALORANT content and status.
+    /// The settings file is protected with DPAPI for the current Windows user.
+    /// </summary>
+    public string RiotApiKey { get; init; } = string.Empty;
+
+    /// <summary>Regional host code for the Riot API: na, eu, ap or kr.</summary>
+    public string RiotRegionCode { get; init; } = "na";
+
     public static IReadOnlyList<ProbeTarget> DefaultTargets { get; } = new[]
     {
         new ProbeTarget("1.1.1.1", MeasurementMethod.Icmp, null, "Cloudflare 1.1.1.1"),

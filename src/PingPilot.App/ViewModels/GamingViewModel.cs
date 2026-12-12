@@ -5,6 +5,7 @@ using PingPilot.App.Infrastructure;
 using PingPilot.Core.Contracts;
 using PingPilot.Core.Models;
 using PingPilot.Gaming;
+using PingPilot.Gaming.Riot;
 using PingPilot.Gaming.Valorant;
 
 namespace PingPilot.App.ViewModels;
@@ -14,6 +15,7 @@ public sealed class GamingViewModel : ObservableObject
     private readonly IGamingSessionService _gaming;
     private readonly ISettingsStore _settings;
     private readonly IValorantService _valorant;
+    private readonly IRiotApiService _riot;
 
     private string _selectedIntensity = MonitoringIntensity.Balanced.ToString();
     private bool _isActive;
@@ -30,11 +32,17 @@ public sealed class GamingViewModel : ObservableObject
     private string _valorantPingText = "—";
     private bool _isValorantBusy;
 
-    public GamingViewModel(IGamingSessionService gaming, ISettingsStore settings, IValorantService valorant)
+    private string _riotKeyInput = string.Empty;
+    private RiotApiRegion _selectedRiotRegion;
+    private string _riotStatusText = "Riot data not loaded yet.";
+    private bool _isRiotBusy;
+
+    public GamingViewModel(IGamingSessionService gaming, ISettingsStore settings, IValorantService valorant, IRiotApiService riot)
     {
         _gaming = gaming;
         _settings = settings;
         _valorant = valorant;
+        _riot = riot;
         _gaming.Updated += OnGamingUpdated;
 
         StartCommand = new AsyncRelayCommand(StartAsync, () => !IsActive, ex => StatusText = ex.Message);
@@ -48,6 +56,23 @@ public sealed class GamingViewModel : ObservableObject
         }
 
         _selectedValorantServer = ValorantServers.FirstOrDefault();
+
+        SaveRiotKeyCommand = new AsyncRelayCommand(SaveRiotKeyAsync, () => !IsRiotBusy, ex => RiotStatusText = ex.Message);
+        ClearRiotKeyCommand = new AsyncRelayCommand(ClearRiotKeyAsync, () => !IsRiotBusy, ex => RiotStatusText = ex.Message);
+        LoadRiotDataCommand = new AsyncRelayCommand(LoadRiotDataAsync, () => !IsRiotBusy, ex => RiotStatusText = ex.Message);
+
+        foreach (var region in _riot.Regions)
+        {
+            RiotRegions.Add(region);
+        }
+
+        _selectedRiotRegion = RiotRegions.FirstOrDefault(region => region.Code == _settings.Current.RiotRegionCode)
+            ?? RiotRegions.FirstOrDefault()
+            ?? new RiotApiRegion();
+
+        RiotStatusText = _riot.HasKey
+            ? $"Riot API key {_riot.KeyHint}. Load the data to see the live patch, act and platform status."
+            : "No Riot API key saved. Make a free key on developer.riotgames.com, then paste it here.";
     }
 
     public ObservableCollection<string> IntensityOptions { get; } = new(Enum.GetNames<MonitoringIntensity>());
@@ -156,6 +181,46 @@ public sealed class GamingViewModel : ObservableObject
     public ICommand DetectValorantCommand { get; }
 
     public ICommand MeasureValorantCommand { get; }
+
+    public ObservableCollection<RiotApiRegion> RiotRegions { get; } = new();
+
+    public ObservableCollection<string> RiotIncidents { get; } = new();
+
+    public ObservableCollection<string> RiotNotes { get; } = new();
+
+    public string RiotKeyInput
+    {
+        get => _riotKeyInput;
+        set => SetProperty(ref _riotKeyInput, value);
+    }
+
+    public string RiotKeyStateText => _riot.HasKey
+        ? $"Key {_riot.KeyHint}. Stored in the DPAPI-protected settings file on this PC."
+        : "No key saved. Nothing is sent anywhere without a key.";
+
+    public RiotApiRegion SelectedRiotRegion
+    {
+        get => _selectedRiotRegion;
+        set => SetProperty(ref _selectedRiotRegion, value);
+    }
+
+    public string RiotStatusText
+    {
+        get => _riotStatusText;
+        private set => SetProperty(ref _riotStatusText, value);
+    }
+
+    public bool IsRiotBusy
+    {
+        get => _isRiotBusy;
+        private set => SetProperty(ref _isRiotBusy, value);
+    }
+
+    public ICommand SaveRiotKeyCommand { get; }
+
+    public ICommand ClearRiotKeyCommand { get; }
+
+    public ICommand LoadRiotDataCommand { get; }
 
     public string TargetText => $"Probe: {_settings.Current.PrimaryTarget.DisplayName} ({_settings.Current.PrimaryTarget.Method})";
 
@@ -287,6 +352,70 @@ public sealed class GamingViewModel : ObservableObject
         finally
         {
             IsValorantBusy = false;
+        }
+    }
+
+    private async Task SaveRiotKeyAsync()
+    {
+        IsRiotBusy = true;
+        try
+        {
+            await _riot.SetKeyAsync(RiotKeyInput, CancellationToken.None);
+            RiotKeyInput = string.Empty;
+            OnPropertyChanged(nameof(RiotKeyStateText));
+            RiotStatusText = "Riot API key saved for this Windows user. Load the data to test it.";
+        }
+        finally
+        {
+            IsRiotBusy = false;
+        }
+    }
+
+    private async Task ClearRiotKeyAsync()
+    {
+        IsRiotBusy = true;
+        try
+        {
+            await _riot.ClearKeyAsync(CancellationToken.None);
+            OnPropertyChanged(nameof(RiotKeyStateText));
+            RiotStatusText = "Riot API key removed from this PC.";
+            RiotNotes.Clear();
+            RiotIncidents.Clear();
+        }
+        finally
+        {
+            IsRiotBusy = false;
+        }
+    }
+
+    private async Task LoadRiotDataAsync()
+    {
+        IsRiotBusy = true;
+        RiotStatusText = "Asking Riot's API…";
+        RiotNotes.Clear();
+        RiotIncidents.Clear();
+        try
+        {
+            var snapshot = await _riot.LoadAsync(SelectedRiotRegion, CancellationToken.None);
+            RiotStatusText = snapshot.Success
+                ? $"Riot {snapshot.Region.DisplayName}: {snapshot.Summary}"
+                : $"Riot {snapshot.Region.DisplayName}: unavailable. {snapshot.Notes.FirstOrDefault()}";
+
+            foreach (var incident in snapshot.Incidents)
+            {
+                RiotIncidents.Add(incident);
+            }
+
+            foreach (var note in snapshot.Notes)
+            {
+                RiotNotes.Add(note);
+            }
+
+            OnPropertyChanged(nameof(RiotKeyStateText));
+        }
+        finally
+        {
+            IsRiotBusy = false;
         }
     }
 

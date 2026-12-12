@@ -180,6 +180,25 @@ public interface IValorantService
     Task<ValorantPingReport> MeasureAsync(ValorantServerEndpoint endpoint, int sampleCount, int intervalMs, CancellationToken cancellationToken);
 }
 
+/// <summary>
+/// Riot's official developer API, called with the user's own key. The same public API that
+/// tracker sites use. Only VAL-CONTENT v1 and VAL-STATUS v1 are requested.
+/// </summary>
+public interface IRiotApiService
+{
+    IReadOnlyList<RiotApiRegion> Regions { get; }
+
+    bool HasKey { get; }
+
+    string? KeyHint { get; }
+
+    Task SetKeyAsync(string apiKey, CancellationToken cancellationToken);
+
+    Task ClearKeyAsync(CancellationToken cancellationToken);
+
+    Task<RiotApiSnapshot> LoadAsync(RiotApiRegion region, CancellationToken cancellationToken);
+}
+
 public interface ISmartOptimizeService
 {
     Task<SmartOptimizeReport> RunAsync(SmartOptimizeRequest request, IProgress<OptimizationProgress>? progress, CancellationToken cancellationToken);

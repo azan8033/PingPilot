@@ -20,16 +20,22 @@ The file is not code-signed, so Windows SmartScreen may show a warning when you 
 | Item | Status |
 |---|---|
 | Domain, networking, diagnostics, DNS, Wi-Fi, optimization, gaming, security, storage and infrastructure projects | Build with .NET 10 SDK, verified on Linux and on Windows |
-| Automated tests | 131 tests, all pass on Linux and on a Windows runner (85 unit, 9 integration, 37 security) |
+| Automated tests | 149 tests, all pass on Linux and on a Windows runner |
+| Riot API module (official API, your own key) | Compiled and unit tested: 18 tests cover the parser, the region hosts, key checks and the HTTP status wording |
 | WPF desktop project (`src/PingPilot.App`) | Compiles: GitHub Actions builds it on `windows-latest` |
 | `PingPilot.exe` | Built by GitHub Actions, published as release `v2.0.0-win` |
-| VALORANT module | Compiles here and on Windows, 24 unit tests pass, but the log scan and the probe were never run against a live VALORANT install |
 | Starting the app and using it on real hardware | Not done: no build step starts the app, so adapters, Wi-Fi, DNS changes and rollback are untested on a live PC |
+| Live call to Riot's API | Not done: no key was used in this project, so the first live load is untested. A rejected key, a rate limit or a timeout is shown as a plain message with the reason |
 | Installer (`PingPilot-Setup.exe`) | Not built: Inno Setup is not installed in the build job |
 
 ## VALORANT
 
-PingPilot reads the log file that VALORANT writes for itself and pings the server
+PingPilot reads Riot's own official developer API with your free key (the API that tracker sites
+use) and shows the live patch, the active act, the agent and map count, and the incidents Riot
+reports for your region. It asks for content and platform status only: no Riot ID, PUUID, match
+history or account data. See [RIOT_API.md](docs/RIOT_API.md) for the two endpoints and the key steps.
+
+PingPilot also reads the log file that VALORANT writes for itself and pings the server
 addresses that Riot publishes in its own tracert guide. It does not open the game, read its
 memory, hook it or change any Riot file. The log scan gives the region, the match state, the map
 and the agent; the ping measures real round-trip time to Riot's regional address.
@@ -64,4 +70,5 @@ when Inno Setup is installed, builds `dist\PingPilot-Setup.exe`.
 - [BUILD.md](docs/BUILD.md)
 - [TESTING.md](docs/TESTING.md)
 - [VALORANT.md](docs/VALORANT.md)
+- [RIOT_API.md](docs/RIOT_API.md)
 - [KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md)
