@@ -1,6 +1,9 @@
 name: Import source
 
 on:
+  push:
+    paths:
+      - trigger.txt
   workflow_dispatch:
 
 permissions:
