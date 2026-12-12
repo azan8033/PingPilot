@@ -180,11 +180,15 @@ public static class VanguardSafetyBoundaries
         "TCP connect timing to public hosts",
         "HTTP timing to public endpoints",
         "Reading documented Windows network state",
+        "Reading VALORANT's own log file (read-only)",
+        "ICMP echo to Riot's published server addresses",
         "Changing DNS and adapter power settings with user approval",
         "Writing local diagnostic history"
     };
 
     public const string Statement =
-        "PingPilot works only with documented Windows networking APIs. It does not interact with VALORANT or Vanguard, " +
-        "cannot guarantee that no anti-cheat false positive ever occurs, and does not attempt to evade detection.";
+        "PingPilot works only with documented Windows networking APIs. For VALORANT it reads the log file the game " +
+        "writes for itself and pings Riot's published server addresses. It does not open the game process, does not " +
+        "interact with Vanguard, cannot guarantee that no anti-cheat false positive ever occurs, and does not attempt " +
+        "to evade detection.";
 }

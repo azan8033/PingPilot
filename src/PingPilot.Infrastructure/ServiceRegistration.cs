@@ -5,6 +5,7 @@ using PingPilot.Core.Contracts;
 using PingPilot.Diagnostics;
 using PingPilot.Dns;
 using PingPilot.Gaming;
+using PingPilot.Gaming.Valorant;
 using PingPilot.Networking;
 using PingPilot.Networking.Probes;
 using PingPilot.Optimization;
@@ -60,6 +61,8 @@ public static class ServiceRegistration
         services.AddSingleton<IChangeApplier, WindowsChangeApplier>();
         services.AddSingleton<ISmartOptimizeService, SmartOptimizeService>();
         services.AddSingleton<IGamingSessionService, GamingSessionService>();
+        services.AddSingleton<ValorantLogReader>();
+        services.AddSingleton<IValorantService, ValorantService>();
 
         return services;
     }

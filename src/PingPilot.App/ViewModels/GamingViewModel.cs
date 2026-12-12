@@ -5,6 +5,7 @@ using PingPilot.App.Infrastructure;
 using PingPilot.Core.Contracts;
 using PingPilot.Core.Models;
 using PingPilot.Gaming;
+using PingPilot.Gaming.Valorant;
 
 namespace PingPilot.App.ViewModels;
 
@@ -12,6 +13,7 @@ public sealed class GamingViewModel : ObservableObject
 {
     private readonly IGamingSessionService _gaming;
     private readonly ISettingsStore _settings;
+    private readonly IValorantService _valorant;
 
     private string _selectedIntensity = MonitoringIntensity.Balanced.ToString();
     private bool _isActive;
@@ -23,14 +25,29 @@ public sealed class GamingViewModel : ObservableObject
     private string _spikeText = "No spikes detected.";
     private IReadOnlyList<double> _chartValues = Array.Empty<double>();
 
-    public GamingViewModel(IGamingSessionService gaming, ISettingsStore settings)
+    private ValorantServerEndpoint? _selectedValorantServer;
+    private string _valorantStateText = "VALORANT state not read yet.";
+    private string _valorantPingText = "—";
+    private bool _isValorantBusy;
+
+    public GamingViewModel(IGamingSessionService gaming, ISettingsStore settings, IValorantService valorant)
     {
         _gaming = gaming;
         _settings = settings;
+        _valorant = valorant;
         _gaming.Updated += OnGamingUpdated;
 
         StartCommand = new AsyncRelayCommand(StartAsync, () => !IsActive, ex => StatusText = ex.Message);
         StopCommand = new AsyncRelayCommand(StopAsync, () => IsActive, ex => StatusText = ex.Message);
+        DetectValorantCommand = new AsyncRelayCommand(DetectValorantAsync, () => !IsValorantBusy, ex => ValorantStateText = ex.Message);
+        MeasureValorantCommand = new AsyncRelayCommand(MeasureValorantAsync, () => !IsValorantBusy && SelectedValorantServer is not null, ex => ValorantPingText = ex.Message);
+
+        foreach (var server in _valorant.Servers)
+        {
+            ValorantServers.Add(server);
+        }
+
+        _selectedValorantServer = ValorantServers.FirstOrDefault();
     }
 
     public ObservableCollection<string> IntensityOptions { get; } = new(Enum.GetNames<MonitoringIntensity>());
@@ -108,6 +125,38 @@ public sealed class GamingViewModel : ObservableObject
 
     public string SafetyStatement => VanguardSafetyBoundaries.Statement;
 
+    public ObservableCollection<ValorantServerEndpoint> ValorantServers { get; } = new();
+
+    public ObservableCollection<string> ValorantNotes { get; } = new();
+
+    public ValorantServerEndpoint? SelectedValorantServer
+    {
+        get => _selectedValorantServer;
+        set => SetProperty(ref _selectedValorantServer, value);
+    }
+
+    public string ValorantStateText
+    {
+        get => _valorantStateText;
+        private set => SetProperty(ref _valorantStateText, value);
+    }
+
+    public string ValorantPingText
+    {
+        get => _valorantPingText;
+        private set => SetProperty(ref _valorantPingText, value);
+    }
+
+    public bool IsValorantBusy
+    {
+        get => _isValorantBusy;
+        private set => SetProperty(ref _isValorantBusy, value);
+    }
+
+    public ICommand DetectValorantCommand { get; }
+
+    public ICommand MeasureValorantCommand { get; }
+
     public string TargetText => $"Probe: {_settings.Current.PrimaryTarget.DisplayName} ({_settings.Current.PrimaryTarget.Method})";
 
     public ICommand StartCommand { get; }
@@ -173,6 +222,103 @@ public sealed class GamingViewModel : ObservableObject
         }
 
         StatusText = "Session stopped and saved to the local history.";
+    }
+
+    private async Task DetectValorantAsync()
+    {
+        IsValorantBusy = true;
+        ValorantNotes.Clear();
+        try
+        {
+            var status = await _valorant.ReadLogAsync(CancellationToken.None);
+            ValorantStateText = DescribeValorantState(status);
+
+            foreach (var note in status.Notes)
+            {
+                ValorantNotes.Add(note);
+            }
+
+            foreach (var line in status.Evidence)
+            {
+                ValorantNotes.Add("Log: " + line);
+            }
+
+            if (status.Region is not null)
+            {
+                var forRegion = ValorantServerCatalog.ForRegion(status.Region);
+                var match = forRegion.FirstOrDefault();
+                if (match is not null)
+                {
+                    SelectedValorantServer = match;
+                    ValorantNotes.Add($"Riot addresses for region {status.Region.ToUpperInvariant()} are selected.");
+                }
+            }
+        }
+        finally
+        {
+            IsValorantBusy = false;
+        }
+    }
+
+    private async Task MeasureValorantAsync()
+    {
+        var endpoint = SelectedValorantServer;
+        if (endpoint is null)
+        {
+            ValorantPingText = "Choose a Riot server address first.";
+            return;
+        }
+
+        IsValorantBusy = true;
+        ValorantPingText = "Measuring…";
+        try
+        {
+            var report = await _valorant.MeasureAsync(endpoint, 12, 300, CancellationToken.None);
+            ValorantPingText = report.Statistics.HasData
+                ? $"{endpoint.DisplayName}: {report.Summary}"
+                : $"{endpoint.DisplayName}: unavailable";
+
+            ValorantNotes.Clear();
+            foreach (var note in report.Notes)
+            {
+                ValorantNotes.Add(note);
+            }
+        }
+        finally
+        {
+            IsValorantBusy = false;
+        }
+    }
+
+    private static string DescribeValorantState(ValorantLogStatus status)
+    {
+        if (!status.LogFound)
+        {
+            return status.Notes.FirstOrDefault() ?? "The VALORANT log was not found.";
+        }
+
+        var parts = new List<string>
+        {
+            status.Region is null ? "Region not in the log" : $"Region {status.Region.ToUpperInvariant()}",
+            status.InMatch ? "in a match" : status.MatchState is null ? "match state not in the log" : $"state {status.MatchState}"
+        };
+
+        if (status.Map is { Length: > 0 })
+        {
+            parts.Add($"map {status.Map}");
+        }
+
+        if (status.Agent is { Length: > 0 })
+        {
+            parts.Add($"agent {status.Agent}");
+        }
+
+        if (status.MatchId is { Length: > 0 })
+        {
+            parts.Add($"match {status.MatchId}");
+        }
+
+        return string.Join(" · ", parts);
     }
 
     private void OnGamingUpdated(object? sender, LatencySnapshot snapshot)

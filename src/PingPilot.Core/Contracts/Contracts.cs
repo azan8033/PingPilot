@@ -167,6 +167,19 @@ public interface IGamingSessionService
     Task<GamingSessionSummary?> StopAsync();
 }
 
+/// <summary>
+/// VALORANT support. The game's own log file is read, and only Riot's published server
+/// addresses are measured. The game process is never opened.
+/// </summary>
+public interface IValorantService
+{
+    IReadOnlyList<ValorantServerEndpoint> Servers { get; }
+
+    Task<ValorantLogStatus> ReadLogAsync(CancellationToken cancellationToken);
+
+    Task<ValorantPingReport> MeasureAsync(ValorantServerEndpoint endpoint, int sampleCount, int intervalMs, CancellationToken cancellationToken);
+}
+
 public interface ISmartOptimizeService
 {
     Task<SmartOptimizeReport> RunAsync(SmartOptimizeRequest request, IProgress<OptimizationProgress>? progress, CancellationToken cancellationToken);
