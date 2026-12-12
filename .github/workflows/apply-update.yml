@@ -1,0 +1,29 @@
+name: Apply source update
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: URL of the zip that holds the changed files
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply the update
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL "${{ inputs.url }}" -o /tmp/update.zip
+          unzip -o /tmp/update.zip -d .
+          rm -f .github/workflows/apply-update.yml
+          git config user.name "PingPilot update"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -m "Add VALORANT read-only module"
+          git push
