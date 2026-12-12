@@ -20,9 +20,10 @@ The file is not code-signed, so Windows SmartScreen may show a warning when you 
 | Item | Status |
 |---|---|
 | Domain, networking, diagnostics, DNS, Wi-Fi, optimization, gaming, security, storage and infrastructure projects | Build with .NET 10 SDK, verified on Linux and on Windows |
-| Automated tests | 107 tests, all pass on Linux and on a Windows runner |
+| Automated tests | 131 tests, all pass on Linux and on a Windows runner (85 unit, 9 integration, 37 security) |
 | WPF desktop project (`src/PingPilot.App`) | Compiles: GitHub Actions builds it on `windows-latest` |
 | `PingPilot.exe` | Built by GitHub Actions, published as release `v2.0.0-win` |
+| VALORANT module | Compiles here and on Windows, 24 unit tests pass, but the log scan and the probe were never run against a live VALORANT install |
 | Starting the app and using it on real hardware | Not done: no build step starts the app, so adapters, Wi-Fi, DNS changes and rollback are untested on a live PC |
 | Installer (`PingPilot-Setup.exe`) | Not built: Inno Setup is not installed in the build job |
 
