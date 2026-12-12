@@ -1,4 +1,62 @@
 name: Windows build
 
 on:
-on:
+  push:
+    paths:
+      - "src/**"
+      - "tests/**"
+      - "build/**"
+      - "installer/**"
+      - "PingPilot.slnx"
+      - "Directory.Build.props"
+      - "global.json"
+      - ".github/workflows/windows-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Build and publish
+        id: build
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          dotnet --info *> build-log.txt
+          dotnet build src/PingPilot.App/PingPilot.App.csproj -c Release *>> build-log.txt
+          $b = $LASTEXITCODE
+          "build exit $b" >> build-log.txt
+          if ($b -ne 0) { exit $b }
+          dotnet publish src/PingPilot.App/PingPilot.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=embedded -o publish *>> build-log.txt
+          $p = $LASTEXITCODE
+          "publish exit $p" >> build-log.txt
+          if ($p -ne 0) { exit $p }
+          Get-ChildItem publish | Select-Object Name,Length | Out-String >> build-log.txt
+          dotnet test tests/PingPilot.UnitTests/PingPilot.UnitTests.csproj -c Release *>> build-log.txt
+          dotnet test tests/PingPilot.IntegrationTests/PingPilot.IntegrationTests.csproj -c Release *>> build-log.txt
+          dotnet test tests/PingPilot.SecurityTests/PingPilot.SecurityTests.csproj -c Release *>> build-log.txt
+      - name: Save log
+        if: always()
+        shell: pwsh
+        run: |
+          git config user.name "PingPilot build"
+          git config user.email "actions@users.noreply.github.com"
+          git add -f build-log.txt
+          git commit -m "Record windows build log [skip ci]"
+          git pull --rebase --autostash
+          git push
+      - name: Release
+        if: steps.build.outcome == 'success'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete v2.0.0-win --cleanup-tag --yes 2>$null
+          gh release create v2.0.0-win publish/PingPilot.exe --title "PingPilot 2.0.0 (Windows 10/11 x64)" --notes "Self-contained single-file build for Windows 10 build 19041 or later and Windows 11, x64. Compiled by GitHub Actions on windows-latest."
