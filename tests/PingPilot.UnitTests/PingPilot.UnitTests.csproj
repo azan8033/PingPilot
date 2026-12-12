@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>PingPilot.UnitTests</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PingPilot.Core\PingPilot.Core.csproj" />
+    <ProjectReference Include="..\..\src\PingPilot.Diagnostics\PingPilot.Diagnostics.csproj" />
+    <ProjectReference Include="..\..\src\PingPilot.Dns\PingPilot.Dns.csproj" />
+    <ProjectReference Include="..\..\src\PingPilot.Gaming\PingPilot.Gaming.csproj" />
+    <ProjectReference Include="..\..\src\PingPilot.Optimization\PingPilot.Optimization.csproj" />
+    <ProjectReference Include="..\..\src\PingPilot.Wifi\PingPilot.Wifi.csproj" />
+    <ProjectReference Include="..\..\src\PingPilot.Security\PingPilot.Security.csproj" />
+  </ItemGroup>
+</Project>

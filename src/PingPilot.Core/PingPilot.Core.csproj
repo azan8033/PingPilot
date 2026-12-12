@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>PingPilot.Core</RootNamespace>
+    <Description>PingPilot domain models, contracts and pure algorithms.</Description>
+  </PropertyGroup>
+</Project>

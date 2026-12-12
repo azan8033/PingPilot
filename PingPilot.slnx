@@ -1,0 +1,20 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PingPilot.App/PingPilot.App.csproj" />
+    <Project Path="src/PingPilot.Core/PingPilot.Core.csproj" />
+    <Project Path="src/PingPilot.Diagnostics/PingPilot.Diagnostics.csproj" />
+    <Project Path="src/PingPilot.Dns/PingPilot.Dns.csproj" />
+    <Project Path="src/PingPilot.Gaming/PingPilot.Gaming.csproj" />
+    <Project Path="src/PingPilot.Infrastructure/PingPilot.Infrastructure.csproj" />
+    <Project Path="src/PingPilot.Networking/PingPilot.Networking.csproj" />
+    <Project Path="src/PingPilot.Optimization/PingPilot.Optimization.csproj" />
+    <Project Path="src/PingPilot.Security/PingPilot.Security.csproj" />
+    <Project Path="src/PingPilot.Storage/PingPilot.Storage.csproj" />
+    <Project Path="src/PingPilot.Wifi/PingPilot.Wifi.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PingPilot.IntegrationTests/PingPilot.IntegrationTests.csproj" />
+    <Project Path="tests/PingPilot.SecurityTests/PingPilot.SecurityTests.csproj" />
+    <Project Path="tests/PingPilot.UnitTests/PingPilot.UnitTests.csproj" />
+  </Folder>
+</Solution>

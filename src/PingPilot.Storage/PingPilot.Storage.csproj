@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>PingPilot.Storage</RootNamespace>
+    <Description>SQLite history and JSON settings persistence.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PingPilot.Core\PingPilot.Core.csproj" />
+    <ProjectReference Include="..\PingPilot.Security\PingPilot.Security.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.1" />
+  </ItemGroup>
+</Project>

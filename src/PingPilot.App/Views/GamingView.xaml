@@ -1,0 +1,98 @@
+<UserControl x:Class="PingPilot.App.Views.GamingView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:PingPilot.App.Controls">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="24">
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding StateText}" Style="{StaticResource MutedText}" />
+                        <TextBlock Text="Gaming Mode" Style="{StaticResource SectionTitle}" />
+                    </DockPanel>
+
+                    <WrapPanel>
+                        <StackPanel Margin="0,0,16,8" MinWidth="180">
+                            <TextBlock Text="Monitoring intensity" Style="{StaticResource MutedText}" />
+                            <ComboBox ItemsSource="{Binding IntensityOptions}" SelectedItem="{Binding SelectedIntensity, Mode=TwoWay}" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,16,8" MinWidth="260">
+                            <TextBlock Text="Probe target" Style="{StaticResource MutedText}" />
+                            <TextBlock Text="{Binding TargetText}" />
+                        </StackPanel>
+                    </WrapPanel>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                        <Button Content="Start session" Command="{Binding StartCommand}" Style="{StaticResource PrimaryButton}" />
+                        <Button Content="Stop and summarize" Command="{Binding StopCommand}" Margin="10,0,0,0" />
+                    </StackPanel>
+
+                    <TextBlock Text="{Binding StatusText}" Style="{StaticResource MutedText}" Margin="0,12,0,0" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Live measurements" Style="{StaticResource SectionTitle}" />
+                    <UniformGrid Columns="3" Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock Text="Average latency" Style="{StaticResource MutedText}" />
+                            <TextBlock Text="{Binding LivePing}" Style="{StaticResource MetricValue}" />
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="Jitter" Style="{StaticResource MutedText}" />
+                            <TextBlock Text="{Binding LiveJitter}" Style="{StaticResource MetricValue}" />
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="Loss" Style="{StaticResource MutedText}" />
+                            <TextBlock Text="{Binding LiveLoss}" Style="{StaticResource MetricValue}" />
+                        </StackPanel>
+                    </UniformGrid>
+                    <controls:SparklineChart Values="{Binding ChartValues}" Height="160" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Session summary" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="{Binding SummaryText}" />
+                    <TextBlock Text="{Binding SpikeText}" Style="{StaticResource MutedText}" Margin="0,8,0,0" />
+
+                    <ItemsControl ItemsSource="{Binding Warnings}" Margin="0,10,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" Foreground="{DynamicResource WarningBrush}" Margin="0,2" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <ItemsControl ItemsSource="{Binding Spikes}" Margin="0,10,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" Style="{StaticResource MutedText}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Vanguard safety" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="{Binding SafetyStatement}" />
+                    <TextBlock Text="PingPilot measures a public network path. It does not attach to the game, read game memory or install kernel components."
+                               Style="{StaticResource MutedText}"
+                               Margin="0,8,0,0" />
+                    <ItemsControl ItemsSource="{Binding Limitations}" Margin="0,10,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" Style="{StaticResource MutedText}" Margin="0,2" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

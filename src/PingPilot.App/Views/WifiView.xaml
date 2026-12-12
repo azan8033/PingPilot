@@ -1,0 +1,129 @@
+<UserControl x:Class="PingPilot.App.Views.WifiView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="24">
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                            <Button Content="Refresh" Command="{Binding RefreshCommand}" />
+                            <Button Content="Scan for networks" Command="{Binding ScanCommand}" Margin="8,0,0,0" />
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="Connection" Style="{StaticResource SectionTitle}" />
+                            <TextBlock Text="{Binding StatusText}" Style="{StaticResource MutedText}" />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <UniformGrid Columns="4" Margin="0,14,0,0">
+                        <StackPanel Margin="0,0,12,10">
+                            <TextBlock Text="Network" Style="{StaticResource MutedText}" />
+                            <TextBlock Text="{Binding Ssid}" FontWeight="SemiBold" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,12,10">
+                            <TextBlock Text="Band" Style="{StaticResource MutedText}" />
+                            <TextBlock Text="{Binding BandText}" FontWeight="SemiBold" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,12,10">
+                            <TextBlock Text="Channel" Style="{StaticResource MutedText}" />
+                            <TextBlock Text="{Binding ChannelText}" FontWeight="SemiBold" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,0,10">
+                            <TextBlock Text="Channel width" Style="{StaticResource MutedText}" />
+                            <TextBlock Text="{Binding ChannelWidthText}" FontWeight="SemiBold" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,12,0">
+                            <TextBlock Text="Signal" Style="{StaticResource MutedText}" />
+                            <TextBlock Text="{Binding SignalText}" FontWeight="SemiBold" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,12,0">
+                            <TextBlock Text="Link speed" Style="{StaticResource MutedText}" />
+                            <TextBlock Text="{Binding LinkSpeedText}" FontWeight="SemiBold" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,12,0">
+                            <TextBlock Text="Security" Style="{StaticResource MutedText}" />
+                            <TextBlock Text="{Binding SecurityText}" FontWeight="SemiBold" />
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="Radio" Style="{StaticResource MutedText}" />
+                            <TextBlock Text="{Binding PhyText}" FontWeight="SemiBold" />
+                        </StackPanel>
+                    </UniformGrid>
+
+                    <TextBlock Text="{Binding AdapterText}" Style="{StaticResource MutedText}" Margin="0,12,0,0" />
+                    <TextBlock Text="{Binding CongestionText}" Style="{StaticResource MutedText}" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Issues" Style="{StaticResource SectionTitle}" />
+                    <ItemsControl ItemsSource="{Binding Issues}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,0,0,8">
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Severity}" Style="{StaticResource MutedText}" />
+                                        <TextBlock Text="{Binding Summary}" FontWeight="SemiBold" />
+                                    </DockPanel>
+                                    <TextBlock Text="{Binding Evidence}" Style="{StaticResource MutedText}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Recommendations" Style="{StaticResource SectionTitle}" />
+                    <ItemsControl ItemsSource="{Binding Recommendations}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,0,0,10">
+                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding Detail}" />
+                                    <TextBlock Text="{Binding Evidence}" Style="{StaticResource MutedText}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Visible networks" Style="{StaticResource SectionTitle}" />
+                    <ListView ItemsSource="{Binding Networks}" MaxHeight="280">
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Header="SSID" Width="220" DisplayMemberBinding="{Binding Ssid}" />
+                                <GridViewColumn Header="Band" Width="90" DisplayMemberBinding="{Binding BandLabel}" />
+                                <GridViewColumn Header="Signal %" Width="80" DisplayMemberBinding="{Binding SignalQualityPercent}" />
+                                <GridViewColumn Header="RSSI" Width="80" DisplayMemberBinding="{Binding RssiDbm}" />
+                                <GridViewColumn Header="Channel" Width="80" DisplayMemberBinding="{Binding Channel}" />
+                                <GridViewColumn Header="Width" Width="80" DisplayMemberBinding="{Binding ChannelWidthMhz}" />
+                                <GridViewColumn Header="Security" Width="110" DisplayMemberBinding="{Binding Security}" />
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Limitations" Style="{StaticResource SectionTitle}" />
+                    <ItemsControl ItemsSource="{Binding Limitations}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" Style="{StaticResource MutedText}" Margin="0,2" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

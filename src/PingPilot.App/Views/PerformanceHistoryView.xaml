@@ -1,0 +1,39 @@
+<UserControl x:Class="PingPilot.App.Views.PerformanceHistoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:PingPilot.App.Controls">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="24">
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Recorded measurements" Style="{StaticResource SectionTitle}" />
+                    <StackPanel Orientation="Horizontal">
+                        <ComboBox ItemsSource="{Binding RangeOptions}" SelectedItem="{Binding SelectedRange, Mode=TwoWay}" Width="150" />
+                        <Button Content="Load" Command="{Binding LoadCommand}" Margin="10,0,0,0" />
+                    </StackPanel>
+                    <controls:SparklineChart Values="{Binding ChartValues}" Height="160" Margin="0,14,0,0" />
+                    <TextBlock Text="{Binding SummaryText}" Style="{StaticResource MutedText}" Margin="0,10,0,0" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Five minute buckets" Style="{StaticResource SectionTitle}" />
+                    <ListView ItemsSource="{Binding Points}" MaxHeight="420">
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Header="Time" Width="150" DisplayMemberBinding="{Binding Time}" />
+                                <GridViewColumn Header="Average ms" Width="110" DisplayMemberBinding="{Binding Average}" />
+                                <GridViewColumn Header="P95 ms" Width="100" DisplayMemberBinding="{Binding P95}" />
+                                <GridViewColumn Header="Jitter ms" Width="110" DisplayMemberBinding="{Binding Jitter}" />
+                                <GridViewColumn Header="Loss %" Width="100" DisplayMemberBinding="{Binding Loss}" />
+                                <GridViewColumn Header="Samples" Width="100" DisplayMemberBinding="{Binding Samples}" />
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

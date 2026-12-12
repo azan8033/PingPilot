@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>PingPilot.Gaming</RootNamespace>
+    <Description>Vanguard safe gaming mode. No process, memory or anti-cheat interaction.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PingPilot.Core\PingPilot.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.0" />
+  </ItemGroup>
+</Project>

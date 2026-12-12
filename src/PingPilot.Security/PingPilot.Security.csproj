@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>PingPilot.Security</RootNamespace>
+    <Description>Input validation, redaction, DPAPI protected storage and privilege checks.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PingPilot.Core\PingPilot.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="11.0.1" />
+  </ItemGroup>
+</Project>

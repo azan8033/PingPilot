@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>PingPilot.SecurityTests</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PingPilot.Core\PingPilot.Core.csproj" />
+    <ProjectReference Include="..\..\src\PingPilot.Security\PingPilot.Security.csproj" />
+    <ProjectReference Include="..\..\src\PingPilot.Optimization\PingPilot.Optimization.csproj" />
+    <ProjectReference Include="..\..\src\PingPilot.Storage\PingPilot.Storage.csproj" />
+    <ProjectReference Include="..\..\src\PingPilot.Gaming\PingPilot.Gaming.csproj" />
+  </ItemGroup>
+</Project>
