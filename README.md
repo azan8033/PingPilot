@@ -1,32 +1,48 @@
 # PingPilot 2.0
 
-PingPilot is a native Windows network diagnostics and optimization tool. It measures the
-connection, finds the real bottleneck and changes only the Windows settings that the measurements
-justify. Every change is journaled and can be rolled back.
+PingPilot is a network diagnostics tool in two versions: a native Windows app and an Android app.
+It measures the connection, finds the real bottleneck and, on Windows only, changes only the
+settings that the measurements justify. Every Windows change is journaled and can be rolled back.
 
 It is not a VPN, not a subscription, not a game overlay and not a fake booster. It has no account,
 no telemetry and no cloud dependency.
 
 ## Download
 
-Windows 10 (build 19041 or later) and Windows 11, x64, no .NET runtime needed:
+| Version | Platform | File |
+|---|---|---|
+| Windows | Windows 10 (build 19041 or later) and Windows 11, x64, no .NET runtime needed | [PingPilot.exe (v2.0.0-win)](https://github.com/azan8033/PingPilot/releases/download/v2.0.0-win/PingPilot.exe) |
+| Android | Android 7.0 (API 24) and later | [PingPilot-mobile.apk (v2.0.0-mobile)](https://github.com/azan8033/PingPilot/releases/download/v2.0.0-mobile/PingPilot-mobile.apk) |
 
-[PingPilot.exe (release v2.0.0-win)](https://github.com/azan8033/PingPilot/releases/download/v2.0.0-win/PingPilot.exe)
-
-The file is not code-signed, so Windows SmartScreen may show a warning when you run it.
+Neither file is signed with a store or publisher certificate, so Windows SmartScreen and Android may
+show a warning when you run or install it.
 
 ## Status
 
 | Item | Status |
 |---|---|
 | Domain, networking, diagnostics, DNS, Wi-Fi, optimization, gaming, security, storage and infrastructure projects | Build with .NET 10 SDK, verified on Linux and on Windows |
-| Automated tests | 149 tests, all pass on Linux and on a Windows runner |
+| Automated tests | 159 tests, all pass on Linux and on a Windows runner |
 | Riot API module (official API, your own key) | Compiled and unit tested: 18 tests cover the parser, the region hosts, key checks and the HTTP status wording |
 | WPF desktop project (`src/PingPilot.App`) | Compiles: GitHub Actions builds it on `windows-latest` |
 | `PingPilot.exe` | Built by GitHub Actions, published as release `v2.0.0-win` |
+| Android project (`src/PingPilot.Mobile`, .NET MAUI) | Built by GitHub Actions on `ubuntu-latest` (APK) |
+| `PingPilot-mobile.apk` | Built and published by GitHub Actions as release `v2.0.0-mobile` |
+| Running the Android app on a phone | Not done: no phone was used in this project, so the screens, the Keystore and the mobile network calls are untested on a device |
 | Starting the app and using it on real hardware | Not done: no build step starts the app, so adapters, Wi-Fi, DNS changes and rollback are untested on a live PC |
 | Live call to Riot's API | Not done: no key was used in this project, so the first live load is untested. A rejected key, a rate limit or a timeout is shown as a plain message with the reason |
 | Installer (`PingPilot-Setup.exe`) | Not built: Inno Setup is not installed in the build job |
+
+## PingPilot Mobile
+
+The Android version measures the real connection of the phone with TCP connects and timed DNS
+lookups. It shows every network interface the device reports. It also shows the live VALORANT patch,
+act and platform status from Riot's official API, with your own free key. The key stays in the Android
+Keystore.
+
+Android does not let a normal app change DNS servers, send ICMP ping packets or read Wi-Fi signal
+strength without extra permissions. The mobile app does none of these things and says so on the
+screen. See [MOBILE.md](docs/MOBILE.md) for the full list.
 
 ## VALORANT
 
@@ -45,8 +61,9 @@ Read-only by design: no injection, no overlays, no kernel driver, no packet inte
 
 ## Requirements
 
-- Windows 10 (build 19041 or later) or Windows 11, x64.
-- .NET 10 SDK to build. No .NET runtime is needed to run the published single file.
+- Windows 10 (build 19041 or later) or Windows 11, x64, or Android 7.0 (API 24) and later.
+- .NET 10 SDK to build the Windows app. No .NET runtime is needed to run the published single file.
+- .NET 10 SDK and the `maui-android` workload to build the APK.
 - Administrator rights only for DNS and adapter power changes. Everything else runs as a standard user.
 - Inno Setup 6 for the installer (optional).
 
@@ -71,4 +88,5 @@ when Inno Setup is installed, builds `dist\PingPilot-Setup.exe`.
 - [TESTING.md](docs/TESTING.md)
 - [VALORANT.md](docs/VALORANT.md)
 - [RIOT_API.md](docs/RIOT_API.md)
+- [MOBILE.md](docs/MOBILE.md)
 - [KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md)

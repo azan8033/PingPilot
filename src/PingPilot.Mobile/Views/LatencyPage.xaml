@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="PingPilot.Mobile.Views.LatencyPage"
+             Title="Measure">
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="8">
+            <Label Text="Connection time" Style="{StaticResource SectionTitle}" />
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Target" Style="{StaticResource Muted}" />
+                    <Picker ItemsSource="{Binding Targets}"
+                            ItemDisplayBinding="{Binding DisplayName}"
+                            SelectedItem="{Binding SelectedTarget}"
+                            Title="Choose a target" />
+
+                    <Label Text="Samples" Style="{StaticResource Muted}" Margin="0,8,0,0" />
+                    <Picker ItemsSource="{Binding SampleOptions}"
+                            SelectedItem="{Binding SampleCount}"
+                            Title="Number of samples" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Button Text="Start measurement" Command="{Binding StartCommand}" />
+            <Button Text="Stop" Command="{Binding CancelCommand}" BackgroundColor="#3A4A66" TextColor="#E9EEF7" />
+
+            <Label Text="{Binding StatusText}" Style="{StaticResource Value}" Margin="0,6,0,0" />
+
+            <Border Style="{StaticResource Card}">
+                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="10">
+                    <VerticalStackLayout Grid.Row="0" Grid.Column="0">
+                        <Label Text="Average" Style="{StaticResource Muted}" />
+                        <Label Text="{Binding AverageText}" FontSize="20" FontAttributes="Bold" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Grid.Row="0" Grid.Column="1">
+                        <Label Text="Loss" Style="{StaticResource Muted}" />
+                        <Label Text="{Binding LossText}" FontSize="20" FontAttributes="Bold" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Grid.Row="1" Grid.Column="0">
+                        <Label Text="Minimum" Style="{StaticResource Muted}" />
+                        <Label Text="{Binding MinimumText}" Style="{StaticResource Value}" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Grid.Row="1" Grid.Column="1">
+                        <Label Text="Maximum" Style="{StaticResource Muted}" />
+                        <Label Text="{Binding MaximumText}" Style="{StaticResource Value}" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Grid.Row="2" Grid.Column="0">
+                        <Label Text="Jitter" Style="{StaticResource Muted}" />
+                        <Label Text="{Binding JitterText}" Style="{StaticResource Value}" />
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
+
+            <Label Text="Samples" Style="{StaticResource SectionTitle}" Margin="0,8,0,0" />
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Samples}" Spacing="2">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate>
+                        <Label Text="{Binding .}" Style="{StaticResource Muted}" />
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <Label Text="{Binding Note}" Style="{StaticResource Muted}" Margin="0,8,0,0" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

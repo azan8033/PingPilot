@@ -16,6 +16,7 @@
     <ProjectReference Include="..\..\src\PingPilot.Diagnostics\PingPilot.Diagnostics.csproj" />
     <ProjectReference Include="..\..\src\PingPilot.Dns\PingPilot.Dns.csproj" />
     <ProjectReference Include="..\..\src\PingPilot.Gaming\PingPilot.Gaming.csproj" />
+    <ProjectReference Include="..\..\src\PingPilot.MobileCore\PingPilot.MobileCore.csproj" />
     <ProjectReference Include="..\..\src\PingPilot.Optimization\PingPilot.Optimization.csproj" />
     <ProjectReference Include="..\..\src\PingPilot.Wifi\PingPilot.Wifi.csproj" />
     <ProjectReference Include="..\..\src\PingPilot.Security\PingPilot.Security.csproj" />

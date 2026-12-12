@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="PingPilot.Mobile.Views.RiotPage"
+             Title="Riot">
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="8">
+            <Label Text="VALORANT data from Riot's official API" Style="{StaticResource SectionTitle}" />
+            <Label Text="This is the same public API that tracker sites use. PingPilot asks for content and platform status only."
+                   Style="{StaticResource Muted}" />
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Region" Style="{StaticResource Muted}" />
+                    <Picker ItemsSource="{Binding Regions}"
+                            ItemDisplayBinding="{Binding DisplayName}"
+                            SelectedItem="{Binding SelectedRegion}"
+                            Title="Choose a region" />
+
+                    <Label Text="Riot API key" Style="{StaticResource Muted}" Margin="0,8,0,0" />
+                    <Entry Text="{Binding KeyInput}" IsPassword="True" Placeholder="RGAPI-…" />
+                    <Label Text="{Binding KeyStateText}" Style="{StaticResource Muted}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Button Text="Save key" Command="{Binding SaveKeyCommand}" />
+            <Button Text="Load Riot data" Command="{Binding LoadCommand}" />
+            <Button Text="Remove key" Command="{Binding ClearKeyCommand}" BackgroundColor="#3A4A66" TextColor="#E9EEF7" />
+
+            <Label Text="{Binding StatusText}" Style="{StaticResource Value}" Margin="0,6,0,0" />
+
+            <Border Style="{StaticResource Card}">
+                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="10">
+                    <VerticalStackLayout Grid.Row="0" Grid.Column="0">
+                        <Label Text="Patch" Style="{StaticResource Muted}" />
+                        <Label Text="{Binding PatchText}" FontSize="18" FontAttributes="Bold" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Grid.Row="0" Grid.Column="1">
+                        <Label Text="Act" Style="{StaticResource Muted}" />
+                        <Label Text="{Binding ActText}" FontSize="18" FontAttributes="Bold" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Grid.Row="1" Grid.Column="0">
+                        <Label Text="Agents" Style="{StaticResource Muted}" />
+                        <Label Text="{Binding AgentText}" Style="{StaticResource Value}" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Grid.Row="1" Grid.Column="1">
+                        <Label Text="Maps" Style="{StaticResource Muted}" />
+                        <Label Text="{Binding MapText}" Style="{StaticResource Value}" />
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
+
+            <Label Text="Platform status" Style="{StaticResource SectionTitle}" Margin="0,8,0,0" />
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Incidents}" Spacing="4">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,4">
+                            <Label Text="{Binding .}" Style="{StaticResource Value}" />
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <Label Text="Notes" Style="{StaticResource SectionTitle}" Margin="0,8,0,0" />
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Notes}" Spacing="4">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate>
+                        <Label Text="{Binding .}" Style="{StaticResource Muted}" />
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

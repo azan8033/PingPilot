@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="PingPilot.Mobile.Views.ConnectionPage"
+             Title="Connection">
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="8">
+            <Label Text="This phone's connection" Style="{StaticResource SectionTitle}" />
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="{Binding AccessText}" FontSize="16" FontAttributes="Bold" />
+                    <Label Text="{Binding ProfilesText}" Style="{StaticResource Muted}" />
+                    <Label Text="{Binding AdapterCountText}" Style="{StaticResource Muted}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Button Text="Read again" Command="{Binding RefreshCommand}" />
+
+            <Label Text="Interfaces" Style="{StaticResource SectionTitle}" Margin="0,10,0,0" />
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Adapters}" Spacing="8">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource Card}">
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="{Binding Name}" FontAttributes="Bold" />
+                                <Label Text="{Binding Type}" Style="{StaticResource Muted}" />
+                                <Label Text="{Binding State}" Style="{StaticResource Muted}" />
+                                <Label Text="{Binding SpeedText}" Style="{StaticResource Muted}" />
+                                <Label Text="{Binding AddressText}" Style="{StaticResource Muted}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <Label Text="DNS lookup" Style="{StaticResource SectionTitle}" Margin="0,10,0,0" />
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Two names are resolved with the resolver the phone uses." Style="{StaticResource Muted}" />
+                    <Label Text="{Binding DnsText}" Style="{StaticResource Value}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Button Text="Run DNS lookup" Command="{Binding CheckDnsCommand}" />
+
+            <Label Text="{Binding Note}" Style="{StaticResource Muted}" Margin="0,10,0,0" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

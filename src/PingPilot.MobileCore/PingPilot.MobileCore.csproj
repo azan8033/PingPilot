@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>PingPilot.MobileCore</RootNamespace>
+    <Description>Platform neutral logic for PingPilot Mobile: real TCP timing, DNS timing and local settings.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PingPilot.Core\PingPilot.Core.csproj" />
+    <ProjectReference Include="..\PingPilot.Riot\PingPilot.Riot.csproj" />
+  </ItemGroup>
+</Project>

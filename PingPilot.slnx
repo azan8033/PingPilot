@@ -6,6 +6,7 @@
     <Project Path="src/PingPilot.Dns/PingPilot.Dns.csproj" />
     <Project Path="src/PingPilot.Gaming/PingPilot.Gaming.csproj" />
     <Project Path="src/PingPilot.Infrastructure/PingPilot.Infrastructure.csproj" />
+    <Project Path="src/PingPilot.MobileCore/PingPilot.MobileCore.csproj" />
     <Project Path="src/PingPilot.Networking/PingPilot.Networking.csproj" />
     <Project Path="src/PingPilot.Optimization/PingPilot.Optimization.csproj" />
     <Project Path="src/PingPilot.Security/PingPilot.Security.csproj" />

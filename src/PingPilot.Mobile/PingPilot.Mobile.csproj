@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <RootNamespace>PingPilot.Mobile</RootNamespace>
+    <AssemblyName>PingPilot.Mobile</AssemblyName>
+    <ApplicationTitle>PingPilot</ApplicationTitle>
+    <ApplicationId>com.pingpilot.mobile</ApplicationId>
+    <ApplicationDisplayVersion>2.0.0</ApplicationDisplayVersion>
+    <ApplicationVersion>2</ApplicationVersion>
+    <SupportedOSPlatformVersion>24.0</SupportedOSPlatformVersion>
+    <AndroidPackageFormats>apk</AndroidPackageFormats>
+    <Description>PingPilot for Android: real network measurements on the phone.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#0B1220" />
+    <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#0B1220" BaseSize="128,128" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.130" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PingPilot.Core\PingPilot.Core.csproj" />
+    <ProjectReference Include="..\PingPilot.MobileCore\PingPilot.MobileCore.csproj" />
+    <ProjectReference Include="..\PingPilot.Riot\PingPilot.Riot.csproj" />
+  </ItemGroup>
+</Project>

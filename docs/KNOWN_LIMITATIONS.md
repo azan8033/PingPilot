@@ -2,13 +2,27 @@
 
 ## Delivery limitations (this build)
 
-1. **No Windows binary was produced.** The development environment is Linux without Windows SDK or
-   WPF toolchain. `PingPilot.exe` and `PingPilot-Setup.exe` must be built with
-   `build/publish.ps1` on Windows.
-2. **The WPF project was not compiled.** Views, bindings and the DI wiring in `App.xaml.cs` are
-   written but unverified. Expect to fix small compiler or binding issues on the first Windows build.
-3. **Nothing was executed on Windows.** Adapter detection, Native Wifi calls, netsh changes, the
-   SQLite file on Windows and the installer are all unverified on real hardware.
+1. **The binaries come from GitHub Actions, not from a test machine.** `PingPilot.exe` is built on
+   `windows-latest` and `PingPilot-mobile.apk` is built on `ubuntu-latest`. `PingPilot-Setup.exe` is
+   still not built.
+2. **Nothing was executed on Windows.** Adapter detection, Native Wifi calls, netsh changes, the
+   SQLite file on Windows and the installer are unverified on real hardware. The app was never
+   started.
+3. **Nothing was executed on Android.** No phone was used. The screens, the Android Keystore path
+   and the mobile network calls are untested on a device.
+
+## Mobile limitations
+
+1. **No ICMP.** Android does not give a normal app the right to send ICMP echo requests, so the app
+   measures a TCP connect. That number includes the phone radio and is higher than a PC ping.
+2. **No DNS or adapter change.** Android blocks it for a normal app, so the mobile app shows
+   measurements only.
+3. **No Wi-Fi signal value.** It needs the location permission, which the app does not ask for.
+4. **No custom DNS test.** The app can time only the resolver the phone uses.
+5. **No VALORANT log or game server ping.** The game does not run on the phone.
+6. **The APK is debug signed.** A later build with another key needs an uninstall before install.
+7. **The Riot key lives in the Android Keystore.** A restored backup can make the entry unreadable;
+   the app then shows no key and asks for it again.
 
 ## Measurement limitations
 
