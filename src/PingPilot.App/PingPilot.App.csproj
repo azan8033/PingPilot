@@ -3,7 +3,6 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
-    <UseWindowsForms>true</UseWindowsForms>
     <RootNamespace>PingPilot.App</RootNamespace>
     <AssemblyName>PingPilot</AssemblyName>
     <ApplicationIcon>Assets\PingPilot.ico</ApplicationIcon>
@@ -20,6 +19,12 @@
     <PublishReadyToRun>false</PublishReadyToRun>
     <InvariantGlobalization>false</InvariantGlobalization>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- The tray icon needs System.Windows.Forms.NotifyIcon, but the WinForms SDK adds
+         implicit usings that clash with WPF types (Application, UserControl). Reference
+         the assembly only. -->
+    <FrameworkReference Include="Microsoft.WindowsDesktop.App.WindowsForms" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\PingPilot.Core\PingPilot.Core.csproj" />
     <ProjectReference Include="..\PingPilot.Infrastructure\PingPilot.Infrastructure.csproj" />
