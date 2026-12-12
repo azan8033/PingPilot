@@ -7,48 +7,24 @@ justify. Every change is journaled and can be rolled back.
 It is not a VPN, not a subscription, not a game overlay and not a fake booster. It has no account,
 no telemetry and no cloud dependency.
 
-## Status of this delivery
+## Download
 
-The complete source project is in this repository. Build and verification status:
+Windows 10 (build 19041 or later) and Windows 11, x64, no .NET runtime needed:
+
+[PingPilot.exe (release v2.0.0-win)](https://github.com/azan8033/PingPilot/releases/download/v2.0.0-win/PingPilot.exe)
+
+The file is not code-signed, so Windows SmartScreen may show a warning when you run it.
+
+## Status
 
 | Item | Status |
 |---|---|
-| Domain, networking, diagnostics, DNS, Wi-Fi, optimization, gaming, security, storage and infrastructure projects | Build with .NET 10 SDK, verified |
-| Automated tests | 107 tests, all pass (Linux, .NET 10.0.405) |
-| WPF desktop project (`src/PingPilot.App`) | Written, not compiled in this environment |
-| `PingPilot.exe` / `PingPilot-Setup.exe` | Not produced here: this environment is Linux and has no Windows SDK or WPF toolchain |
-| Behaviour on real Wi-Fi hardware | Not verified here; needs a Windows 10 machine |
-
-The development machine used for this delivery could not run WPF or produce a Windows binary.
-Windows binaries must be built with `build/publish.ps1` on Windows 10 or later. See
-[BUILD.md](docs/BUILD.md).
-
-## What it does
-
-- **Hardware and adapter detection**: Windows build, CPU, RAM, adapters, driver provider/version/date,
-  USB adapter hint, link speed, gateway, DNS, DHCP server, interface metric, IPv4 and IPv6 state.
-- **Wi-Fi intelligence**: current SSID, band, channel, channel width, RSSI, PHY, visible networks,
-  co-channel and overlapping neighbours, power management state and driver age.
-- **Network diagnostics**: gateway, external target, DNS lookup, packet loss, jitter, average, median,
-  P95 and maximum latency. Each value names its method: ICMP, TCP, DNS or HTTP.
-- **Bufferbloat**: idle latency, latency under a capped download, latency under a capped upload,
-  recovery, loss under load, grade A–F and upload/download culprit.
-- **DNS benchmark**: Cloudflare, Google, Quad9, the current Windows servers and custom servers, with
-  repeated lookups, median, P95, jitter, timeout rate and a recommendation based on many samples.
-- **Smart Optimize**: seven phases (scan, baseline, analyze, recommend, apply, verify, report) with a
-  before/after report that never invents an improvement.
-- **Gaming Mode**: session monitoring for jitter, loss, spikes and interruptions without touching the
-  game or its anti-cheat.
-- **History and rollback**: SQLite history, change journal, verified rollback.
-
-## What it will not do
-
-- Disable Windows Defender, the firewall, Windows Update, IPv6 or security services.
-- Apply generic gaming registry scripts or random TCP, RSS, MTU or interrupt changes.
-- Inject into processes, read game memory, install drivers or intercept packets.
-- Claim that a Windows setting fixes router or ISP congestion.
-- Claim that a DNS change or a public probe measurement equals VALORANT server latency.
-- Send diagnostics anywhere.
+| Domain, networking, diagnostics, DNS, Wi-Fi, optimization, gaming, security, storage and infrastructure projects | Build with .NET 10 SDK, verified on Linux and on Windows |
+| Automated tests | 107 tests, all pass on Linux and on a Windows runner |
+| WPF desktop project (`src/PingPilot.App`) | Compiles: GitHub Actions builds it on `windows-latest` |
+| `PingPilot.exe` | Built by GitHub Actions, published as release `v2.0.0-win` |
+| Starting the app and using it on real hardware | Not done: no build step starts the app, so adapters, Wi-Fi, DNS changes and rollback are untested on a live PC |
+| Installer (`PingPilot-Setup.exe`) | Not built: Inno Setup is not installed in the build job |
 
 ## Requirements
 
@@ -66,36 +42,6 @@ Windows binaries must be built with `build/publish.ps1` on Windows 10 or later. 
 
 The script runs the tests, publishes a self-contained single file to `publish\PingPilot.exe` and,
 when Inno Setup is installed, builds `dist\PingPilot-Setup.exe`.
-
-## Run from source
-
-```powershell
-dotnet run --project src/PingPilot.App/PingPilot.App.csproj
-```
-
-## Layout
-
-```
-src/
-  PingPilot.App            WPF shell, views, view models, tray icon
-  PingPilot.Core           models, contracts, statistics, grading
-  PingPilot.Networking     ICMP/TCP/HTTP/DNS probes, IP Helper, adapter registry
-  PingPilot.Diagnostics    latency monitor, bufferbloat, bandwidth, diagnostics pass
-  PingPilot.Wifi           Native Wifi API and wireless analysis
-  PingPilot.Optimization   analyzer, planner, applier, journal use, Smart Optimize
-  PingPilot.Dns            DNS wire format, UDP transport, benchmark
-  PingPilot.Gaming         gaming session service, Vanguard safety boundaries
-  PingPilot.Security       validation, redaction, DPAPI, credential store, privacy
-  PingPilot.Storage        SQLite history, journal, settings
-  PingPilot.Infrastructure DI composition, allowlisted process runner, file logging
-tests/
-  PingPilot.UnitTests      61 tests
-  PingPilot.IntegrationTests 9 tests
-  PingPilot.SecurityTests  37 tests
-installer/                 Inno Setup script
-build/                     publish script
-docs/                      architecture, security, networking and limits
-```
 
 ## Documentation
 
