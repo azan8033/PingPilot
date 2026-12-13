@@ -1,0 +1,30 @@
+name: Make Android signing key
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  key:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create the key once
+        run: |
+          if [ -f installer/android/pingpilot-release.keystore ]; then
+            echo "key already present"
+            exit 0
+          fi
+          mkdir -p installer/android
+          keytool -genkeypair -v -keystore installer/android/pingpilot-release.keystore -storetype PKCS12 \
+            -alias pingpilot -keyalg RSA -keysize 2048 -validity 10950 \
+            -storepass pingpilot2026 -keypass pingpilot2026 \
+            -dname "CN=PingPilot, OU=PingPilot, O=PingPilot, L=NA, ST=NA, C=NA"
+          git config user.name "PingPilot build"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -m "Add the Android signing key [skip ci]"
+          git pull --rebase --autostash
+          git push
