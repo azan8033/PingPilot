@@ -15,15 +15,28 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - name: Apply the update
         shell: bash
         run: |
-          set -euo pipefail
-          curl -fsSL "${{ inputs.url }}" -o /tmp/update.zip
-          unzip -o /tmp/update.zip -d .
-          rm -f .github/workflows/apply-update.yml
-          git config user.name "PingPilot update"
-          git config user.email "actions@users.noreply.github.com"
-          git add -A
-          git commit -m "PingPilot 2.0.1: fix Smart Optimize and network diagnosis binding error, fix APK signing and package mismatch"
-          git push
+          set -uo pipefail
+          {
+            curl -fsSL "${{ inputs.url }}" -o /tmp/update.zip && echo "download ok"
+            unzip -o /tmp/update.zip -d . && echo "unzip ok"
+            rm -f .github/workflows/apply-update.yml
+            git status --short | head -60
+            git config user.name "PingPilot update"
+            git config user.email "actions@users.noreply.github.com"
+            git add -A
+            git commit -m "PingPilot 2.0.1: fix binding and packaging bugs" && echo "commit ok"
+            git push && echo "push ok"
+          } 2>&1 | tee /tmp/apply.log
+      - name: Save log
+        if: always()
+        shell: bash
+        run: |
+          cp /tmp/apply.log apply.log 2>/dev/null || echo "no log" > apply.log
+          git add -f apply.log
+          git commit -m "Record apply log [skip ci]" || true
+          git push || true
