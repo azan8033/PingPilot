@@ -11,6 +11,10 @@ on:
       - "global.json"
       - ".github/workflows/mobile-build.yml"
   workflow_dispatch:
+    inputs:
+      source_zip:
+        description: Optional zip with pending source files
+        required: false
 
 permissions:
   contents: write
@@ -20,6 +24,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Apply pending source
+        if: ${{ inputs.source_zip != '' }}
+        run: |
+          curl -fsSL "${{ inputs.source_zip }}" -o update.zip
+          unzip -o update.zip -d .
+          rm -f .github/workflows/apply-update.yml
 
       - uses: actions/setup-java@v4
         with:
@@ -47,8 +57,8 @@ jobs:
         run: |
           git config user.name "PingPilot build"
           git config user.email "actions@users.noreply.github.com"
-          git add -f mobile-build-log.txt
-          git commit -m "Record android build log [skip ci]" || true
+          git add -A
+          git commit -m "PingPilot 2.0.1: build from the current source [skip ci]"
           git pull --rebase --autostash || true
           git push || true
 
@@ -56,7 +66,8 @@ jobs:
         if: steps.build.outcome == 'success'
         run: |
           mkdir -p publish
-          apk=$(find src/PingPilot.Mobile/bin/Debug -name "*Signed.apk" | head -1)
+          # Take the signed file only: an unsigned APK cannot be installed and looks like a broken package.
+          apk=$(find src/PingPilot.Mobile/bin/Debug -name "*-Signed.apk" | head -1)
           test -n "$apk"
           cp "$apk" publish/PingPilot-mobile.apk
           ls -l publish
@@ -66,7 +77,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release delete v2.0.0-mobile --cleanup-tag --yes 2>/dev/null || true
-          gh release create v2.0.0-mobile publish/PingPilot-mobile.apk \
-            --title "PingPilot 2.0.0 (Android)" \
-            --notes "Android 7.0 (API 24) and later. Debug-signed APK built by GitHub Actions on ubuntu-latest, for direct install. No Play Store. Signed with the Android debug key, so a later build needs an uninstall before you install it."
+          gh release delete v2.0.1-mobile --cleanup-tag --yes 2>/dev/null || true
+          gh release create v2.0.1-mobile publish/PingPilot-mobile.apk \
+            --title "PingPilot 2.0.1 (Android)" \
+            --notes "Android 7.0 (API 24) and later. Signed APK built by GitHub Actions on ubuntu-latest, for direct install. No Play Store. Every build uses the same signing key, so a newer build installs over an older one. If you have 2.0.0 installed, remove it once: 2.0.0 used a different key."
